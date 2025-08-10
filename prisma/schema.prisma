@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model Question {
+  id      String   @id @default(uuid())
+  formId  String
+  form    Form     @relation(fields: [formId], references: [id])
+  text    String
+  type    String   // 'text', 'radio', 'checkbox', 'dropdown'
+  options String[] // for options
+  order   Int
+}
+
+model Response {
+  id        String   @id @default(uuid())
+  formId    String
+  form      Form     @relation(fields: [formId], references: [id])
+  answers   Json
+  createdAt DateTime @default(now())
+}
+
+model Form {
+  id          String      @id @default(cuid())
+  title       String
+  description String?
+  schema      Json        @default("{}") // <== ADDED default value
+  slug        String      @unique
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt @default(now()) // <== ADDED default value
+  questions   Question[]
+  responses   Response[]
+  workspace   Workspace @relation(fields: [workspaceId], references: [id]) // ✅ Form belongs to Workspace
+  workspaceId String
+}
+
+model Workspace {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  forms     Form[]   // Connects to Form model if you plan to associate forms later
+}
